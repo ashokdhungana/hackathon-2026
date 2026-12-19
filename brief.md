@@ -9,7 +9,7 @@
 - **Project Name:** Safa Pokhara
 - **Tagline:** Report Waste. Track Action. Keep Pokhara Clean.
 - **Project Category:** Software
-- **Geographical Scope:** Pokhara Metropolitan City, Nepal, exclusively.
+- **Geographical Scope:** Pokhara Metropolitan City, Gandaki Province, Nepal, exclusively.
 - **Project Description:**  
   Safa Pokhara is an AI-assisted community waste reporting and monitoring platform designed to help residents report unmanaged waste in Pokhara and help administrators review, monitor and track reported waste locations.
 - **Main Idea:**  
@@ -24,14 +24,12 @@
 - **Catalyst Teams Registration Number:** `CAT-9KX8`
 - **Team Size:** 3
 - **Team Members:**
-  1. Ashok Dhungana
+  1. Ashok Dhungana (Team Lead)
   2. Kushal Adhikari
   3. Saurab KC
 - **School:** PRATIVA SECONDARY SCHOOL
 - **Grade:** 9
-- **Team Lead:** Ashok Dhungana
-- **Team Lead Email:** kcsaurab455@gmail.com
-- **Team Lead Phone:** 9817152839
+- **Team Lead Contact:** `[CONFIRM WITH TEAM BEFORE FINAL SUBMISSION]`
 
 ---
 
@@ -43,104 +41,52 @@ Without organized reporting and monitoring, it can be difficult to identify recu
 
 Safa Pokhara aims to improve community-level reporting and monitoring through a digital platform.
 
-> **Evidence / Field Observations:** `[TO BE CONFIRMED: Add local observations, interviews, or credible research evidence if gathered during the sprint. No official municipal statistics are claimed.]`
+> **Evidence / Field Observations:** `[TO BE CONFIRMED BY TEAM: Add local observations or interviews if gathered. No official municipal statistics are claimed.]`
 
 ---
 
 ## 4. Proposed Solution
 
-Safa Pokhara is planned as a web-based platform where:
+Safa Pokhara is a web-based platform where:
 
 - Citizens can submit waste reports with photographs and descriptions.
-- Reports can include GPS coordinates or manually selected locations.
-- AI can suggest a waste category.
-- Citizens can correct the suggested category.
-- Reports can be displayed on an interactive map of Pokhara.
-- Citizens can track the status of their submitted reports.
-- Administrators can review reports, photographs and locations.
-- Administrators can update report statuses.
-- A dashboard can show report statistics and recurring reporting areas.
+- Reports include GPS coordinates or manually selected locations within Pokhara.
+- An optional AI service suggests a waste category, and citizens can accept or manually correct it.
+- Reports are displayed on an interactive OpenStreetMap view of Pokhara.
+- Citizens can track the status of their submitted reports (`Pending`, `Verified`, `Assigned`, `Resolved`, `Rejected`).
+- Administrators can review reports, inspect private photographs via signed URLs, update statuses atomically, and monitor reporting statistics and recurring areas.
 
 **Important Scope Clarification:**  
-Safa Pokhara supports community waste reporting and monitoring only. It does **not** physically collect waste and does **not** guarantee municipal or administrative action.
+Safa Pokhara supports community waste reporting and monitoring only. It does **not** physically collect waste, does **not** guarantee municipal action, and makes no claim of official municipal approval.
 
 ---
 
-## 5. Planned Features
+## 5. Actual Implementation & Technologies Used
 
-> **Status Note:** All features listed below are **planned** for the project. As of the current inspection of the repository, no application source code has been implemented yet.
+### Technologies Implemented
+- **Frontend & Full-Stack Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling & Typography:** Tailwind CSS v4, `Source Serif 4` and `DM Sans` (`next/font/google`)
+- **Database, Auth & Storage:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with PostgreSQL schema, Row Level Security (`supabase/migrations/001_initial_schema.sql`), and private `report-images` Storage bucket
+- **Mapping:** Leaflet (`leaflet`) + OpenStreetMap tiles
+- **Icons:** `lucide-react`
+- **Testing:** Vitest + React Testing Library (`jsdom`)
 
-### Citizen Side (Planned)
-- Waste reporting form
-- Photograph upload
-- Description field
-- GPS or manual location selection
-- AI-assisted waste category suggestion (planned categories: Plastic, Organic, Paper, Mixed, Other)
-- Manual category correction
-- Report tracking
-
-### Interactive Map (Planned)
-- Interactive map showing reported waste locations within Pokhara Metropolitan City
-- Report details displayed when a map marker is selected
-
-### Admin Dashboard (Planned)
-- View submitted reports
-- Review photographs and descriptions
-- Verify or reject reports
-- Assign or update report status
-- Monitor report statistics and recurring reporting areas
-
-### Report Statuses (Planned)
-- `Pending`
-- `Verified`
-- `Assigned`
-- `Resolved`
-- `Rejected`
-
-> **Status Interpretation Note:** The `Resolved` status only represents the report's recorded status within the platform. It does **not** independently prove that waste has physically been collected.
+### Optional External APIs
+- **Google Gemini Vision API (`gemini-2.0-flash`)** via server-side `/api/classify` (active only when `GEMINI_API_KEY` is set in `.env.local`; gracefully falls back to manual selection otherwise).
 
 ---
 
-## 6. Technologies and Tools
+## 6. Individual Team Contributions
 
-Based on inspecting the current repository (`README.md` only; no `src/`, `package.json`, or `requirements.txt` exists yet):
-
-### Technologies Actually Implemented
-- None yet (no application source code has been committed yet). `[UPDATE AFTER BUILD]`
-
-### Technologies Planned (Not Yet Implemented)
-- `[TO BE CONFIRMED]` — To be documented after the project stack and dependency manifests (`package.json` or `requirements.txt`) are created during the build.
-
-### External APIs or Services Actually Used
-- None implemented in code yet. `[TO BE CONFIRMED]`
+- **Ashok Dhungana:** `[TO BE CONFIRMED BY TEAM]`
+- **Kushal Adhikari:** `[TO BE CONFIRMED BY TEAM]`
+- **Saurab KC:** `[TO BE CONFIRMED BY TEAM]`
 
 ---
 
-## 7. Implementation Details (12-Hour Hackathon Sprint)
+## 7. AI Disclosure
 
-This project is being developed during the official 12-hour ISTS CATALYST hackathon sprint. Implementation details will be updated once the build progresses:
-
-- **Frontend implementation:** `[UPDATE AFTER BUILD]`
-- **Backend implementation:** `[UPDATE AFTER BUILD]`
-- **Database integration:** `[UPDATE AFTER BUILD]`
-- **AI integration:** `[UPDATE AFTER BUILD]`
-- **Map integration:** `[UPDATE AFTER BUILD]`
-- **Testing:** `[UPDATE AFTER BUILD]`
-- **Deployment:** `[UPDATE AFTER BUILD]`
-
----
-
-## 8. Individual Team Contributions
-
-- **Ashok Dhungana:** `[TO BE CONFIRMED]`
-- **Kushal Adhikari:** `[TO BE CONFIRMED]`
-- **Saurab KC:** `[TO BE CONFIRMED]`
-
----
-
-## 9. AI Disclosure
-
-### A. AI Tools Used During Development (Exact Copy from `README.md`)
+### A. AI Tools Used During Development (Preserved & Updated from `README.md`)
 
 ## AI Usage Disclosure
 
@@ -164,87 +110,65 @@ We used the following AI tools during preparation and project development. Their
 ### 4. Google Gemini
 - AI assistance for learning, research, and project-related tasks where used.
 - Specific contributions will be documented accurately.
+- **Runtime Application Feature (Optional):** Google Gemini Vision API (`gemini-2.0-flash`) is integrated server-side in `src/app/api/classify/route.ts` to suggest waste categories when `GEMINI_API_KEY` is configured.
 
 ### 5. Google Antigravity
-- Used as an AI-assisted development environment.
-- Any AI-assisted coding, debugging, or development contributions will be documented, including relevant files and tasks.
+- Used as an AI-assisted development environment (powered by Gemini models).
+- Assisted with scaffolding the Next.js App Router application, TypeScript/Tailwind UI components, Supabase SQL schema and RLS policies, Vitest unit/component tests, browser QA verification, and documentation (`README.md`, `brief.md`, `documentation.pdf`, `presentation.pdf`).
 
-### B. AI-Powered Functionality Inside the Safa Pokhara Application
-
-- **Planned In-App AI Feature:** AI-assisted waste category suggestion based on submitted report details/photographs, with manual user correction and human review.
-- **Current Implementation Status:** Not yet implemented in source code. Specific model/API details will be documented in `[UPDATE AFTER BUILD]` / `[TO BE CONFIRMED]` once integrated.
-
----
-
-## 10. External Resources and Third-Party Components
-
-As of the current repository inspection, no source code, dependency manifests, datasets, or media assets have been added yet. Items below will be populated with verified names and links once used:
-
-- **External resources:** `[TO BE CONFIRMED]`
-- **Third-party libraries:** `[TO BE CONFIRMED]`
-- **APIs and services:** `[TO BE CONFIRMED]`
-- **Pre-existing components:** `[TO BE CONFIRMED]`
-- **Datasets or assets:** `[TO BE CONFIRMED]`
+### B. Distinction Between Development AI and In-App AI
+- **Development-time AI:** Used for planning, code generation, test writing, browser verification, and documentation.
+- **Runtime In-App AI:** Optional image classification in `src/app/api/classify/route.ts`. Never blocks report submission and never fabricates predictions when unconfigured.
 
 ---
 
-## 11. Current Functionality and Limitations
+## 8. External Resources and Third-Party Components
 
-### Features Currently Working
-- None yet. The repository currently contains only `README.md` and `brief.md`.
+- **Next.js / React / TypeScript / Tailwind CSS:** Web application framework and UI styling (`package.json`).
+- **Supabase (`@supabase/ssr`, `@supabase/supabase-js`):** Authentication, PostgreSQL database, Row Level Security, and private Storage.
+- **Leaflet & OpenStreetMap:** Interactive Pokhara map rendering and tile data (`© OpenStreetMap contributors`).
+- **Lucide React:** Static UI icons.
+- **Vitest & React Testing Library:** Automated unit and component testing.
 
-### Features Partially Implemented
-- None yet.
+---
 
-### Features Not Yet Implemented
-- Citizen waste reporting form, photograph upload, and description field
-- GPS and manual location selection within Pokhara
-- AI-assisted waste category suggestion and manual correction
-- Interactive Pokhara waste report map and marker details
-- Citizen report tracking
-- Admin dashboard (report review, verification/rejection, status assignment/updates, statistics, and recurring reporting area monitoring)
+## 9. Current Functionality, Verification & Limitations
+
+### Features Working & Verified Locally
+- Landing page (`/`), Scope & Limits (`/about`), Auth forms (`/login`, `/register`), Report form (`/report`), Citizen dashboard (`/dashboard`), Pokhara map (`/map`), and Admin dashboard (`/admin`) all build and render cleanly with 0 console errors and 0 horizontal overflow at `1280x800` and `390x844`.
+- `npm run typecheck`, `npm run lint`, `npm test` (13/13 tests), and `npm run build` all pass.
+
+### Features Dependent on External Credentials (Not Yet Verified Against Live Cloud)
+- Live Supabase sign-up/login, photo upload, report persistence, RLS script (`scripts/verify-supabase.mjs`), and admin status updates (requires `.env.local` Supabase credentials and running `supabase/setup.sql`).
+- Live AI classification (requires `GEMINI_API_KEY` in `.env.local`).
+- Production Vercel deployment (see `docs/DEPLOYMENT.md`).
 
 ### Known Limitations
-- Safa Pokhara is a reporting and monitoring platform; it does **not** physically collect waste.
-- The platform cannot guarantee municipal or administrative action on submitted reports.
-- AI waste-category suggestions (once implemented) may be inaccurate and require human review and manual correction.
-- A platform status of `Resolved` does not independently prove that physical waste collection occurred.
-- Reports and analytics reflect only the information submitted to and recorded in the platform.
-- Application-specific technical limitations: `[UPDATE AFTER BUILD]`
-
-### Future Improvements
-- `[UPDATE AFTER BUILD]`
+- Safa Pokhara does not physically collect waste or guarantee municipal action.
+- `Resolved` represents a platform status, not independent proof of physical waste collection.
+- AI suggestions may be inaccurate and require human review.
 
 ---
 
-## 12. Repository and Submission Information
-
-- **GitHub Repository:** https://github.com/ashokdhungana/pokhara-tops-hackathon-2026
-- **Required Repository Visibility:** PRIVATE
-- **Required Collaborator:** `gtpropy`
-- **Demo Video / Photos:** `[FILL IN]`
-- **Live Demo:** `[FILL IN]`
-
----
-
-## 13. Official ISTS CATALYST Submission Requirements Checklist
+## 10. Official ISTS CATALYST Submission Requirements Checklist
 
 Official final submission deadline: **22:00 on Saturday, 19 December 2026**.
 
 - [ ] One submission per team.
 - [ ] All development completed within the official 12-hour sprint.
-- [ ] GitHub repository is PRIVATE.
+- [ ] GitHub repository is PRIVATE (currently PUBLIC — update in GitHub Settings).
 - [ ] GitHub user `gtpropy` is added as a collaborator.
-- [ ] `README.md` exists.
-- [ ] `documentation.pdf` is committed to the repository root.
-- [ ] `presentation.pdf` is committed to the repository root.
-- [ ] `LICENSE` exists.
-- [ ] `.gitignore` exists.
-- [ ] Complete source code is in `src/`.
-- [ ] `docs/` contains screenshots, photos or diagrams.
-- [ ] `assets/` contains required images, media or datasets.
-- [ ] `requirements.txt` or `package.json` exists as appropriate.
+- [x] `README.md` exists and is updated.
+- [x] `brief.md` exists and is updated.
+- [x] `documentation.pdf` is committed to the repository root.
+- [x] `presentation.pdf` is committed to the repository root.
+- [x] `LICENSE` exists (MIT).
+- [x] `.gitignore` exists.
+- [x] Complete source code is in `src/`.
+- [x] `docs/` contains setup, admin, deployment, and progress documentation.
+- [x] `assets/` contains real application screenshots (`assets/screenshots/`).
+- [x] `package.json` exists.
 - [ ] Demo video or photos are available through an accessible link.
-- [ ] Commit history provides evidence of development.
-- [ ] All AI tools, external resources and third-party components are disclosed.
+- [x] Commit history provides evidence of development.
+- [x] All AI tools, external resources and third-party components are disclosed.
 - [ ] No modifications are made after the official deadline.

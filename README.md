@@ -1,4 +1,111 @@
-# Hackathon Project
+# Safa Pokhara
+
+**Report Waste. Track Action. Keep Pokhara Clean.**
+
+Safa Pokhara is an AI-assisted community waste reporting and monitoring platform built for **Pokhara Metropolitan City, Gandaki Province, Nepal** by Team **POKHARA TOPS** (Prativa Secondary School, Grade 9) for **ISTS CATALYST 2026**.
+
+---
+
+## Problem Statement
+
+Pokhara faces challenges related to unmanaged waste in public spaces, roadsides, and community areas. Residents may notice unmanaged waste but lack a simple, centralized way to report its exact location and monitor what happens after reporting. Without organized reporting and tracking, it is difficult to identify recurring reporting areas or follow report progress.
+
+## Proposed Solution
+
+Safa Pokhara connects citizens, waste reports, and an administrative monitoring dashboard in one web platform:
+- Citizens submit waste reports with photographs, descriptions, and Pokhara-bounded GPS or manual map coordinates.
+- An optional server-side AI vision route suggests a waste category (`Plastic`, `Organic`, `Paper`, `Mixed waste`, `Other`), which citizens can always accept or manually correct.
+- Citizens track their own reports through `Pending`, `Verified`, `Assigned`, `Resolved`, and `Rejected` statuses.
+- Administrators review all reports, inspect private photographs via signed URLs, update statuses atomically, and monitor reporting statistics and recurring areas on an interactive Pokhara map.
+
+---
+
+## Features Implemented in Code
+
+- **Landing Page (`/`) & Scope Page (`/about`)**: Project overview, reporting steps, Pokhara Leaflet map preview, and explicit platform limitations.
+- **Citizen Authentication (`/register`, `/login`, `/auth/callback`)**: Real Supabase email/password registration and login, password visibility toggle, inline validation, persistent sessions, and middleware route protection.
+- **Citizen Dashboard (`/dashboard`)**: Live database summary counts (Total, Pending, Resolved) and full report history table.
+- **Waste Reporting (`/report`)**: JPEG/PNG/WebP upload (max 5 MB) with preview, replace/remove, progress bar, GPS capture with permission/timeout handling, manual Pokhara map pin picker, bounding-box validation (`28.10–28.35°N, 83.85–84.15°E`), and optional non-blocking AI category suggestion.
+- **Report Tracking (`/reports/[id]`)**: Private signed-URL photo display, report metadata, administrator notes, and status history timeline.
+- **Interactive Pokhara Map (`/map`)**: Client-side Leaflet + OpenStreetMap map scoped to Pokhara, showing real report markers and detail popups (citizens see their own reports; admins see all).
+- **Protected Admin System (`/admin`, `/admin/reports/[id]`, `/api/admin/reports/[id]/status`)**: Three-layer protection (middleware, server-side role lookup, PostgreSQL RLS), search & filters, real-data statistics, recurring reporting grid, and atomic status transitions via `update_report_status` RPC.
+
+---
+
+## Technology Stack
+
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript
+- **Styling:** Tailwind CSS v4 (Swiss Utility civic-editorial theme, `Source Serif 4` & `DM Sans` via `next/font`)
+- **Backend & Database:** Supabase (PostgreSQL, Auth, Private Storage, Row Level Security) via `@supabase/ssr` and `@supabase/supabase-js`
+- **Mapping:** Leaflet (`leaflet`) + OpenStreetMap tiles
+- **Icons:** `lucide-react`
+- **Testing:** Vitest + React Testing Library (`jsdom`)
+- **Optional Runtime AI:** Google Gemini Vision API (`gemini-2.0-flash`) via server-side `/api/classify`
+
+---
+
+## Local Development & Installation
+
+```bash
+git clone https://github.com/ashokdhungana/pokhara-tops-hackathon-2026.git
+cd pokhara-tops-hackathon-2026
+npm install
+cp .env.example .env.local
+```
+
+### Environment Variables (`.env.local`)
+
+| Variable | Scope | Required | Description |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public (browser + server) | Yes (for live DB/Auth) | Supabase Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public (browser + server) | Yes (for live DB/Auth) | Supabase Publishable / Anon key |
+| `GEMINI_API_KEY` | Server-only (`api/classify`) | No (optional) | Google Gemini API key for image classification |
+
+Never commit `.env.local` or put `service_role` keys in client-side code.
+
+Run the development server:
+
+```bash
+npm run dev
+```
+
+Run checks and tests:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+---
+
+## Supabase, Database & Admin Setup
+
+- **Database & RLS Setup:** See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) and run `supabase/setup.sql` (or `supabase/migrations/001_initial_schema.sql`) in the Supabase SQL Editor.
+- **Photo Privacy Model:** Report photos are stored in a private `report-images` bucket (`public = false`) under `{user_id}/{uuid}.{ext}`. Citizens can read only their own photos; admins can read all photos via `public.is_admin()`. Photos are displayed via short-lived signed URLs.
+- **First Admin Bootstrap:** See [docs/ADMIN_SETUP.md](docs/ADMIN_SETUP.md). Ordinary signup always creates a `citizen` role. Promote the first admin via SQL Editor only.
+- **Deployment:** See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Vercel environment variables and Supabase Auth redirect URL configuration.
+
+---
+
+## Known Limitations
+
+- Safa Pokhara does **not** physically collect garbage and does **not** guarantee municipal action.
+- A report status of `Resolved` represents an administrative record on the platform and does **not** independently prove physical waste collection occurred.
+- Safa Pokhara makes no claim of official municipal approval or partnership.
+- AI waste-category suggestions (when `GEMINI_API_KEY` is configured) may be inaccurate and always allow manual correction.
+- Live Supabase database/auth round-trips and Vercel deployment require `.env.local` credentials and external account setup (not yet run in this environment).
+
+---
+
+## Team Information
+
+- **Team Name:** POKHARA TOPS (`8PS4P8` / `CAT-9KX8`)
+- **School:** Prativa Secondary School (Grade 9), Pokhara, Nepal
+- **Members:** Ashok Dhungana (Team Lead), Kushal Adhikari, Saurab KC
+
+---
 
 ## AI Usage Disclosure
 
@@ -22,14 +129,19 @@ We used the following AI tools during preparation and project development. Their
 ### 4. Google Gemini
 - AI assistance for learning, research, and project-related tasks where used.
 - Specific contributions will be documented accurately.
+- **Runtime Application Feature (Optional):** Google Gemini Vision API (`gemini-2.0-flash`) is integrated server-side in `src/app/api/classify/route.ts` to suggest waste categories when `GEMINI_API_KEY` is configured.
 
 ### 5. Google Antigravity
-- Used as an AI-assisted development environment.
-- Any AI-assisted coding, debugging, or development contributions will be documented, including relevant files and tasks.
+- Used as an AI-assisted development environment (powered by Gemini models).
+- Assisted with scaffolding the Next.js App Router application, TypeScript/Tailwind UI components, Supabase SQL schema and RLS policies, Vitest unit/component tests, browser QA verification, and documentation (`README.md`, `brief.md`, `documentation.pdf`, `presentation.pdf`).
 
 ## Open-Source Resources
 
-All libraries, frameworks, APIs, datasets, tools, and external resources used in this project will be listed here with their names and links.
+- Next.js, React, TypeScript, Tailwind CSS
+- Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
+- Leaflet & OpenStreetMap contributors
+- Lucide Icons (`lucide-react`)
+- Vitest & React Testing Library
 
 ## Transparency
 
