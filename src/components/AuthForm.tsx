@@ -11,12 +11,16 @@ interface AuthFormProps {
   mode: "login" | "register";
   isConfigured: boolean;
   redirectTo?: string;
+  verified?: boolean;
+  callbackError?: boolean;
 }
 
 export function AuthForm({
   mode,
   isConfigured,
   redirectTo,
+  verified = false,
+  callbackError = false,
 }: AuthFormProps) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -171,6 +175,26 @@ export function AuthForm({
               ? "Register as a Citizen or apply as a Problem Solver in Pokhara."
               : "Sign in with your Citizen, Problem Solver, or Administrator account."}
           </p>
+
+          {verified && !serverError && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-4 rounded border border-success/40 bg-success/5 p-3 text-sm text-success"
+            >
+              Email verification successful! You can now sign in to your account.
+            </div>
+          )}
+
+          {callbackError && !serverError && (
+            <div
+              role="alert"
+              aria-live="polite"
+              className="mt-4 rounded border border-error/40 bg-error/5 p-3 text-sm text-error"
+            >
+              Verification link is invalid or expired. Please try signing in or registering again.
+            </div>
+          )}
 
           {serverError && (
             <div

@@ -5,7 +5,7 @@ import { AuthForm } from "@/components/AuthForm";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirect?: string }>;
+  searchParams: Promise<{ redirect?: string; verified?: string; error?: string }>;
 }) {
   const { isConfigured, profile } = await getCurrentUserProfile();
   const params = await searchParams;
@@ -23,6 +23,8 @@ export default async function LoginPage({
       mode="login"
       isConfigured={isConfigured}
       redirectTo={redirectTo}
+      verified={params.verified === "1"}
+      callbackError={params.error === "auth_callback_failed"}
     />
   );
 }
