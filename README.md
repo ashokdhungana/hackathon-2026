@@ -1,4 +1,3 @@
-Hackathon Project
 ### AI Usage Disclosure
 
 We used the following AI tools during the preparation phase:
