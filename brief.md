@@ -66,7 +66,7 @@ Safa Pokhara supports community waste reporting and monitoring only. It does **n
 ### Technologies Implemented
 - **Frontend & Full-Stack Framework:** Next.js 15 (App Router), React 19, TypeScript
 - **Styling & Typography:** Tailwind CSS v4, `Source Serif 4` and `DM Sans` (`next/font/google`)
-- **Database, Auth & Storage:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with PostgreSQL schema, Row Level Security (`supabase/migrations/001_initial_schema.sql`), and private `report-images` Storage bucket
+- **Database, Auth & Storage:** Supabase (`@supabase/ssr`, `@supabase/supabase-js`) with three-role authentication (`citizen`, `problem_solver`, `admin`), account approval statuses (`pending`, `approved`, `rejected`, `suspended`), PostgreSQL Row Level Security (`supabase/migrations/001_initial_schema.sql`, `002_three_role_auth.sql`), and private `report-images` Storage bucket
 - **Mapping:** Leaflet (`leaflet`) + OpenStreetMap tiles
 - **Icons:** `lucide-react`
 - **Testing:** Vitest + React Testing Library (`jsdom`)

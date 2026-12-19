@@ -23,12 +23,13 @@ Safa Pokhara connects citizens, waste reports, and an administrative monitoring 
 ## Features Implemented in Code
 
 - **Landing Page (`/`) & Scope Page (`/about`)**: Project overview, reporting steps, Pokhara Leaflet map preview, and explicit platform limitations.
-- **Citizen Authentication (`/register`, `/login`, `/auth/callback`)**: Real Supabase email/password registration and login, password visibility toggle, inline validation, persistent sessions, and middleware route protection.
-- **Citizen Dashboard (`/dashboard`)**: Live database summary counts (Total, Pending, Resolved) and full report history table.
-- **Waste Reporting (`/report`)**: JPEG/PNG/WebP upload (max 5 MB) with preview, replace/remove, progress bar, GPS capture with permission/timeout handling, manual Pokhara map pin picker, bounding-box validation (`28.10–28.35°N, 83.85–84.15°E`), and optional non-blocking AI category suggestion.
-- **Report Tracking (`/reports/[id]`)**: Private signed-URL photo display, report metadata, administrator notes, and status history timeline.
-- **Interactive Pokhara Map (`/map`)**: Client-side Leaflet + OpenStreetMap map scoped to Pokhara, showing real report markers and detail popups (citizens see their own reports; admins see all).
-- **Protected Admin System (`/admin`, `/admin/reports/[id]`, `/api/admin/reports/[id]/status`)**: Three-layer protection (middleware, server-side role lookup, PostgreSQL RLS), search & filters, real-data statistics, recurring reporting grid, and atomic status transitions via `update_report_status` RPC.
+- **Three-Role Authentication & Account Management (`/register`, `/login`, `/reset-password`, `/pending-approval`, `/unauthorized`, `/auth/callback`)**:
+  - **Citizen:** Registers directly with immediate `approved` status; accesses `/dashboard`, `/report`, `/reports/[id]`, and `/map`.
+  - **Problem Solver:** Applies during signup (`requested_role = problem_solver`), starts in `pending` account status (blocked at `/pending-approval`), and accesses `/solver` and `/solver/reports/[id]` only after an Administrator approves the account.
+  - **Administrator:** Never available via public signup; promoted via documented SQL (`docs/ADMIN_SETUP.md`) and accesses `/admin` and `/admin/reports/[id]`.
+  - **Logout & Session Security:** Real Supabase session termination, `Cache-Control: no-store` on protected routes, password visibility toggle, confirm-password validation, and password reset flow.
+- **Problem Solver Workspace (`/solver`, `/solver/reports/[id]`, `/api/solver/reports/[id]/progress`)**: Approved solvers view assigned waste reports, update progress, and submit completion evidence (optional photo + note) to mark reports `Resolved`.
+- **Protected Admin System (`/admin`, `/admin/reports/[id]`, `/api/admin/solvers/[id]`, `/api/admin/reports/[id]/assign`, `/api/admin/reports/[id]/status`)**: Three-layer protection (middleware, server-side role/status lookup, PostgreSQL RLS), solver application approval/rejection/suspension, solver assignment, search & filters, real-data statistics, and atomic status transitions.
 
 ---
 

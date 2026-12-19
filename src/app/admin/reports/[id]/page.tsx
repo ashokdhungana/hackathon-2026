@@ -10,8 +10,11 @@ import {
 } from "@/lib/format";
 import type { Profile, ReportStatusHistoryItem, WasteReport } from "@/lib/types";
 import { AppShell } from "@/components/AppShell";
+import { AdminAssignForm } from "@/components/AdminAssignForm";
 import { AdminStatusForm } from "@/components/AdminStatusForm";
 import { StatusBadge } from "@/components/StatusBadge";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminReportDetailPage({
   params,
@@ -25,8 +28,12 @@ export default async function AdminReportDetailPage({
     redirect(`/login?redirect=/admin/reports/${id}`);
   }
 
+  if (isConfigured && profile && profile.account_status !== "approved") {
+    redirect("/pending-approval");
+  }
+
   if (isConfigured && profile?.role !== "admin") {
-    redirect("/dashboard");
+    redirect("/unauthorized");
   }
 
   if (!isConfigured) {
@@ -69,6 +76,15 @@ export default async function AdminReportDetailPage({
     .order("created_at", { ascending: false });
 
   const history = (historyData as ReportStatusHistoryItem[]) ?? [];
+
+  const { data: solverRows } = await supabase
+    .from("profiles")
+    .select("id, full_name, email, role, account_status, created_at")
+    .eq("role", "problem_solver")
+    .eq("account_status", "approved")
+    .order("full_name", { ascending: true });
+
+  const approvedSolvers = (solverRows as Profile[]) ?? [];
 
   return (
     <AppShell profile={profile} isConfigured={isConfigured}>
@@ -149,6 +165,13 @@ export default async function AdminReportDetailPage({
           </div>
 
           <div className="space-y-4 lg:col-span-5">
+            <AdminAssignForm
+              reportId={report.id}
+              currentStatus={report.status}
+              currentSolverId={report.assigned_solver_id}
+              solvers={approvedSolvers}
+            />
+
             <AdminStatusForm
               reportId={report.id}
               currentStatus={report.status}

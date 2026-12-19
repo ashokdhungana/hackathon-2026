@@ -34,11 +34,15 @@ export async function POST(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, account_status")
     .eq("id", user.id)
     .single();
 
-  if (!profile || profile.role !== "admin") {
+  if (
+    !profile ||
+    profile.role !== "admin" ||
+    profile.account_status !== "approved"
+  ) {
     return NextResponse.json(
       { error: "Forbidden: administrator privileges required." },
       { status: 403 }

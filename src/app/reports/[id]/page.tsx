@@ -52,6 +52,12 @@ export default async function ReportDetailPage({
     .from("report-images")
     .createSignedUrl(report.image_path, 3600);
 
+  const { data: evidenceSigned } = report.completion_image_path
+    ? await supabase.storage
+        .from("report-images")
+        .createSignedUrl(report.completion_image_path, 3600)
+    : { data: null };
+
   const { data: historyData } = await supabase
     .from("report_status_history")
     .select("*")
@@ -116,6 +122,26 @@ export default async function ReportDetailPage({
                 {report.description}
               </p>
             </div>
+
+            {(evidenceSigned?.signedUrl || report.completion_note) && (
+              <div className="rounded border border-border bg-surface p-5">
+                <h2 className="font-serif text-lg font-semibold text-ink">
+                  Completion Evidence
+                </h2>
+                {evidenceSigned?.signedUrl && (
+                  <img
+                    src={evidenceSigned.signedUrl}
+                    alt="Completion evidence"
+                    className="mt-3 max-h-72 w-full rounded bg-page object-contain"
+                  />
+                )}
+                {report.completion_note && (
+                  <p className="mt-3 text-sm text-ink">
+                    {report.completion_note}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="space-y-4 lg:col-span-5">

@@ -87,12 +87,22 @@ export function validateAuthForm(input: {
   fullName?: string;
   email: string;
   password: string;
+  confirmPassword?: string;
+  accountType?: string;
 }): Record<string, string> {
   const errors: Record<string, string> = {};
   if (input.mode === "register") {
     const name = (input.fullName ?? "").trim();
     if (name.length < 2 || name.length > 120) {
       errors.fullName = "Full name must be between 2 and 120 characters.";
+    }
+    if (
+      input.accountType &&
+      input.accountType !== "citizen" &&
+      input.accountType !== "problem_solver"
+    ) {
+      errors.accountType =
+        "Invalid account type. Only Citizen and Problem Solver registrations are permitted.";
     }
   }
   const email = input.email.trim();
@@ -101,6 +111,11 @@ export function validateAuthForm(input: {
   }
   if (input.password.length < 8) {
     errors.password = "Password must be at least 8 characters.";
+  }
+  if (input.mode === "register" && input.confirmPassword !== undefined) {
+    if (input.confirmPassword !== input.password) {
+      errors.confirmPassword = "Passwords do not match.";
+    }
   }
   return errors;
 }

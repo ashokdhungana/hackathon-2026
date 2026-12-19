@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/lib/supabase/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import type { WasteReport } from "@/lib/types";
+import type { Profile, WasteReport } from "@/lib/types";
 import { AppShell } from "@/components/AppShell";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
+import { AdminSolverTable } from "@/components/AdminSolverTable";
 import { SetupNotice } from "@/components/SetupNotice";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const { isConfigured, userId, profile } = await getCurrentUserProfile();
@@ -13,26 +16,39 @@ export default async function AdminPage() {
     redirect("/login?redirect=/admin");
   }
 
+  if (isConfigured && profile && profile.account_status !== "approved") {
+    redirect("/pending-approval");
+  }
+
   if (isConfigured && profile?.role !== "admin") {
-    redirect("/dashboard");
+    redirect("/unauthorized");
   }
 
   let reports: WasteReport[] = [];
+  let solvers: Profile[] = [];
 
   if (isConfigured) {
     const supabase = await createServerSupabaseClient();
     if (supabase) {
-      const { data } = await supabase
-        .from("reports")
-        .select("*")
-        .order("created_at", { ascending: false });
-      reports = (data as WasteReport[]) ?? [];
+      const [{ data: reportRows }, { data: solverRows }] = await Promise.all([
+        supabase
+          .from("reports")
+          .select("*")
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("profiles")
+          .select("id, full_name, email, role, account_status, created_at")
+          .eq("role", "problem_solver")
+          .order("created_at", { ascending: false }),
+      ]);
+      reports = (reportRows as WasteReport[]) ?? [];
+      solvers = (solverRows as Profile[]) ?? [];
     }
   }
 
   return (
     <AppShell profile={profile} isConfigured={isConfigured}>
-      <div className="space-y-6">
+      <div className="space-y-8">
         <header className="border-b border-border pb-4">
           <p className="font-mono text-xs uppercase tracking-wider text-muted">
             Administrator Console
@@ -41,12 +57,14 @@ export default async function AdminPage() {
             Report Review &amp; Monitoring
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Review citizen-submitted reports, update statuses, and monitor
-            reporting locations in Pokhara.
+            Review citizen-submitted reports, manage Problem Solver accounts,
+            and monitor reporting locations in Pokhara.
           </p>
         </header>
 
         {!isConfigured && <SetupNotice />}
+
+        <AdminSolverTable solvers={solvers} />
 
         <AdminDashboardClient reports={reports} />
       </div>

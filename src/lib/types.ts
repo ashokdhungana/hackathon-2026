@@ -9,14 +9,18 @@ export type ReportStatus =
 
 export type CategorySource = "manual" | "ai_accepted" | "ai_corrected";
 
-export type UserRole = "citizen" | "admin";
+export type UserRole = "citizen" | "problem_solver" | "admin";
+
+export type AccountStatus = "pending" | "approved" | "rejected" | "suspended";
 
 export interface Profile {
   id: string;
   full_name: string;
   email: string;
   role: UserRole;
+  account_status: AccountStatus;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface WasteReport {
@@ -35,8 +39,12 @@ export interface WasteReport {
   location_description: string;
   status: ReportStatus;
   admin_note: string | null;
+  assigned_solver_id: string | null;
+  completion_note: string | null;
+  completion_image_path: string | null;
   created_at: string;
   updated_at: string;
+  completed_at: string | null;
   reporter_name?: string;
   reporter_email?: string;
 }

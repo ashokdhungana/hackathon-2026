@@ -4,7 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AuthForm } from "@/components/AuthForm";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
-import type { WasteReport } from "@/lib/types";
+import { AdminSolverTable } from "@/components/AdminSolverTable";
+import { getDashboardPathForProfile } from "@/lib/supabase/auth";
+import type { Profile, WasteReport } from "@/lib/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -66,8 +68,12 @@ describe("AdminDashboardClient", () => {
         location_description: "Lakeside Ward 6",
         status: "pending",
         admin_note: null,
+        assigned_solver_id: null,
+        completion_note: null,
+        completion_image_path: null,
         created_at: "2026-12-19T06:00:00Z",
         updated_at: "2026-12-19T06:00:00Z",
+        completed_at: null,
       },
       {
         id: "22222222-2222-2222-2222-222222222222",
@@ -84,8 +90,12 @@ describe("AdminDashboardClient", () => {
         location_description: "Chipledhunga",
         status: "verified",
         admin_note: null,
+        assigned_solver_id: null,
+        completion_note: null,
+        completion_image_path: null,
         created_at: "2026-12-19T06:10:00Z",
         updated_at: "2026-12-19T06:10:00Z",
+        completed_at: null,
       },
     ];
 
@@ -98,5 +108,47 @@ describe("AdminDashboardClient", () => {
     });
     expect(screen.queryByText("Lakeside plastic bottles")).not.toBeInTheDocument();
     expect(screen.getByText("Chipledhunga organic pile")).toBeInTheDocument();
+  });
+});
+
+describe("Three-role signup, redirects, and solver management", () => {
+  it("allows only Citizen and Problem Solver in signup and never Admin", () => {
+    render(<AuthForm mode="register" isConfigured={false} />);
+    expect(screen.getByLabelText("Citizen")).toBeInTheDocument();
+    expect(screen.getByLabelText("Problem Solver")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Admin")).not.toBeInTheDocument();
+  });
+
+  it("computes role-based dashboard paths accurately", () => {
+    expect(getDashboardPathForProfile({ role: "citizen", account_status: "approved" })).toBe("/dashboard");
+    expect(getDashboardPathForProfile({ role: "problem_solver", account_status: "approved" })).toBe("/solver");
+    expect(getDashboardPathForProfile({ role: "admin", account_status: "approved" })).toBe("/admin");
+    expect(getDashboardPathForProfile({ role: "problem_solver", account_status: "pending" })).toBe("/pending-approval");
+    expect(getDashboardPathForProfile({ role: "problem_solver", account_status: "suspended" })).toBe("/pending-approval");
+  });
+
+  it("renders AdminSolverTable actions based on solver account_status", () => {
+    const solvers: Profile[] = [
+      {
+        id: "s1",
+        full_name: "Pending Solver",
+        email: "pending@example.com",
+        role: "problem_solver",
+        account_status: "pending",
+        created_at: "2026-12-19T06:00:00Z",
+      },
+      {
+        id: "s2",
+        full_name: "Approved Solver",
+        email: "approved@example.com",
+        role: "problem_solver",
+        account_status: "approved",
+        created_at: "2026-12-19T06:00:00Z",
+      },
+    ];
+    render(<AdminSolverTable solvers={solvers} />);
+    expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Suspend" })).toBeInTheDocument();
   });
 });

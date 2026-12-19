@@ -10,6 +10,7 @@ import {
   MapPin,
   Menu,
   ShieldCheck,
+  Wrench,
   X,
   Info,
 } from "lucide-react";
@@ -28,26 +29,45 @@ export function AppShell({ profile, isConfigured, children }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
+  const isApproved = profile?.account_status === "approved";
+
   const navItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/report", label: "Report Waste", icon: FilePlus2 },
-    { href: "/map", label: "Pokhara Map", icon: MapPin },
-    ...(profile?.role === "admin"
-      ? [{ href: "/admin", label: "Admin Review", icon: ShieldCheck }]
+    ...(profile?.role === "citizen" && isApproved
+      ? [
+          { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+          { href: "/report", label: "Report Waste", icon: FilePlus2 },
+          { href: "/map", label: "Pokhara Map", icon: MapPin },
+        ]
+      : []),
+    ...(profile?.role === "problem_solver" && isApproved
+      ? [{ href: "/solver", label: "Solver Dashboard", icon: Wrench }]
+      : []),
+    ...(profile?.role === "admin" && isApproved
+      ? [
+          { href: "/admin", label: "Admin Review", icon: ShieldCheck },
+          { href: "/map", label: "Pokhara Map", icon: MapPin },
+        ]
+      : []),
+    ...(!profile
+      ? [
+          { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+          { href: "/report", label: "Report Waste", icon: FilePlus2 },
+          { href: "/map", label: "Pokhara Map", icon: MapPin },
+        ]
       : []),
     { href: "/about", label: "Scope & Limits", icon: Info },
   ];
 
   async function handleSignOut() {
     if (!isConfigured) {
-      router.push("/login");
+      router.replace("/login");
       return;
     }
     setSigningOut(true);
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      router.push("/login");
+      router.replace("/login");
       router.refresh();
     } finally {
       setSigningOut(false);
@@ -109,7 +129,9 @@ export function AppShell({ profile, isConfigured, children }: AppShellProps) {
                   <p className="truncate text-sm font-medium text-ink">
                     {profile.full_name}
                   </p>
-                  <p className="truncate text-xs text-muted">{profile.email}</p>
+                  <p className="truncate text-xs text-muted">
+                    {profile.role} · {profile.account_status}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -180,9 +202,14 @@ export function AppShell({ profile, isConfigured, children }: AppShellProps) {
                   {profile.full_name}
                 </p>
                 <p className="truncate text-xs text-muted">{profile.email}</p>
-                <span className="mt-1 inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[11px] uppercase text-muted">
-                  {profile.role}
-                </span>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  <span className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[11px] uppercase text-muted">
+                    {profile.role}
+                  </span>
+                  <span className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[11px] uppercase text-muted">
+                    {profile.account_status}
+                  </span>
+                </div>
               </div>
               <button
                 type="button"

@@ -17,12 +17,16 @@ interface AuthFormProps {
 export function AuthForm({
   mode,
   isConfigured,
-  redirectTo = "/dashboard",
+  redirectTo,
 }: AuthFormProps) {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [accountType, setAccountType] = useState<"citizen" | "problem_solver">(
+    "citizen"
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -34,7 +38,14 @@ export function AuthForm({
     setServerError(null);
     setInfoMessage(null);
 
-    const errors = validateAuthForm({ mode, fullName, email, password });
+    const errors = validateAuthForm({
+      mode,
+      fullName,
+      email,
+      password,
+      confirmPassword: mode === "register" ? confirmPassword : undefined,
+      accountType: mode === "register" ? accountType : undefined,
+    });
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
       return;
@@ -58,6 +69,7 @@ export function AuthForm({
           options: {
             data: {
               full_name: fullName.trim(),
+              requested_role: accountType,
             },
             emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
@@ -68,17 +80,23 @@ export function AuthForm({
           return;
         }
 
-        if (data.session) {
-          router.push(redirectTo);
+        if (data.session && data.user) {
+          if (accountType === "problem_solver") {
+            router.replace("/pending-approval");
+          } else {
+            router.replace("/dashboard");
+          }
           router.refresh();
           return;
         }
 
         setInfoMessage(
-          "Account created. Please check your email to confirm your address before signing in."
+          accountType === "problem_solver"
+            ? "Problem Solver application created. Check your email to confirm your address; an administrator must also approve your account before solver access is enabled."
+            : "Citizen account created. Please check your email to confirm your address before signing in."
         );
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
@@ -88,7 +106,34 @@ export function AuthForm({
           return;
         }
 
-        router.push(redirectTo);
+        const user = data.user;
+        if (user) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("role, account_status")
+            .eq("id", user.id)
+            .single();
+
+          if (profile && profile.account_status !== "approved") {
+            router.replace("/pending-approval");
+            router.refresh();
+            return;
+          }
+
+          if (profile?.role === "admin") {
+            router.replace("/admin");
+            router.refresh();
+            return;
+          }
+
+          if (profile?.role === "problem_solver") {
+            router.replace("/solver");
+            router.refresh();
+            return;
+          }
+        }
+
+        router.replace(redirectTo || "/dashboard");
         router.refresh();
       }
     } catch (err) {
@@ -116,12 +161,12 @@ export function AuthForm({
 
         <div className="rounded border border-border bg-surface p-6">
           <h1 className="font-serif text-2xl font-semibold text-ink">
-            {mode === "register" ? "Create Citizen Account" : "Citizen Sign In"}
+            {mode === "register" ? "Create Account" : "Sign In"}
           </h1>
           <p className="mt-1 text-sm text-muted">
             {mode === "register"
-              ? "Register to submit and track waste reports in Pokhara."
-              : "Sign in to access your waste reports and dashboard."}
+              ? "Register as a Citizen or apply as a Problem Solver in Pokhara."
+              : "Sign in with your Citizen, Problem Solver, or Administrator account."}
           </p>
 
           {serverError && (
@@ -146,29 +191,83 @@ export function AuthForm({
 
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
             {mode === "register" && (
-              <div>
-                <label
-                  htmlFor="fullName"
-                  className="block text-sm font-medium text-ink"
-                >
-                  Full name
-                </label>
-                <input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  autoComplete="name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1.5 block min-h-[44px] w-full rounded border border-border bg-surface px-3 text-sm text-ink"
-                  placeholder="e.g., Ashok Dhungana"
-                />
-                {fieldErrors.fullName && (
-                  <p className="mt-1 text-xs text-error">
-                    {fieldErrors.fullName}
+              <>
+                <div>
+                  <span className="block text-sm font-medium text-ink">
+                    Account type
+                  </span>
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    <label
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded border px-3 text-sm ${
+                        accountType === "citizen"
+                          ? "border-accent bg-accent/10 font-medium text-ink"
+                          : "border-border bg-surface text-ink hover:bg-page"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="accountType"
+                        value="citizen"
+                        checked={accountType === "citizen"}
+                        onChange={() => setAccountType("citizen")}
+                        className="accent-[#426B4B]"
+                      />
+                      <span>Citizen</span>
+                    </label>
+                    <label
+                      className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded border px-3 text-sm ${
+                        accountType === "problem_solver"
+                          ? "border-accent bg-accent/10 font-medium text-ink"
+                          : "border-border bg-surface text-ink hover:bg-page"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="accountType"
+                        value="problem_solver"
+                        checked={accountType === "problem_solver"}
+                        onChange={() => setAccountType("problem_solver")}
+                        className="accent-[#426B4B]"
+                      />
+                      <span>Problem Solver</span>
+                    </label>
+                  </div>
+                  <p className="mt-1 text-xs text-muted">
+                    {accountType === "problem_solver"
+                      ? "Problem Solver accounts start in pending status until approved by an administrator."
+                      : "Citizen accounts can submit and track waste reports immediately."}
                   </p>
-                )}
-              </div>
+                  {fieldErrors.accountType && (
+                    <p className="mt-1 text-xs text-error">
+                      {fieldErrors.accountType}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="fullName"
+                    className="block text-sm font-medium text-ink"
+                  >
+                    Full name
+                  </label>
+                  <input
+                    id="fullName"
+                    name="fullName"
+                    type="text"
+                    autoComplete="name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="mt-1.5 block min-h-[44px] w-full rounded border border-border bg-surface px-3 text-sm text-ink"
+                    placeholder="e.g., Ashok Dhungana"
+                  />
+                  {fieldErrors.fullName && (
+                    <p className="mt-1 text-xs text-error">
+                      {fieldErrors.fullName}
+                    </p>
+                  )}
+                </div>
+              </>
             )}
 
             <div>
@@ -194,12 +293,22 @@ export function AuthForm({
             </div>
 
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-ink"
-              >
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-ink"
+                >
+                  Password
+                </label>
+                {mode === "login" && (
+                  <Link
+                    href="/reset-password"
+                    className="text-xs text-accent underline hover:text-accent-hover"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
               <div className="relative mt-1.5 flex items-center">
                 <input
                   id="password"
@@ -231,6 +340,32 @@ export function AuthForm({
               )}
             </div>
 
+            {mode === "register" && (
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="block text-sm font-medium text-ink"
+                >
+                  Confirm password
+                </label>
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="mt-1.5 block min-h-[44px] w-full rounded border border-border bg-surface px-3 text-sm text-ink"
+                  placeholder="Re-enter password"
+                />
+                {fieldErrors.confirmPassword && (
+                  <p className="mt-1 text-xs text-error">
+                    {fieldErrors.confirmPassword}
+                  </p>
+                )}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={submitting}
@@ -241,7 +376,9 @@ export function AuthForm({
                   ? "Creating account..."
                   : "Signing in..."
                 : mode === "register"
-                ? "Create Account"
+                ? accountType === "problem_solver"
+                  ? "Apply as Problem Solver"
+                  : "Create Citizen Account"
                 : "Sign In"}
             </button>
           </form>

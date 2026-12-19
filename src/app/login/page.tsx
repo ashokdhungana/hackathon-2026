@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getCurrentUserProfile } from "@/lib/supabase/auth";
+import { getCurrentUserProfile, getDashboardPathForProfile } from "@/lib/supabase/auth";
 import { AuthForm } from "@/components/AuthForm";
 
 export default async function LoginPage({
@@ -12,10 +12,10 @@ export default async function LoginPage({
   const redirectTo =
     params.redirect && params.redirect.startsWith("/")
       ? params.redirect
-      : "/dashboard";
+      : undefined;
 
   if (profile) {
-    redirect(profile.role === "admin" ? "/admin" : redirectTo);
+    redirect(getDashboardPathForProfile(profile));
   }
 
   return (

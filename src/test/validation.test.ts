@@ -84,22 +84,28 @@ describe("Report form validation", () => {
 });
 
 describe("Auth form validation", () => {
-  it("validates registration fields", () => {
+  it("validates registration fields including confirmPassword and accountType", () => {
     const invalid = validateAuthForm({
       mode: "register",
       fullName: "A",
       email: "bad-email",
       password: "123",
+      confirmPassword: "456",
+      accountType: "admin",
     });
     expect(invalid.fullName).toBeDefined();
     expect(invalid.email).toBeDefined();
     expect(invalid.password).toBeDefined();
+    expect(invalid.confirmPassword).toBeDefined();
+    expect(invalid.accountType).toBeDefined();
 
     const valid = validateAuthForm({
       mode: "register",
       fullName: "Ashok Dhungana",
       email: "ashok@example.com",
       password: "password123",
+      confirmPassword: "password123",
+      accountType: "problem_solver",
     });
     expect(Object.keys(valid)).toHaveLength(0);
   });
