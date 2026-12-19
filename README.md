@@ -3,6 +3,7 @@
 **Report Waste. Track Action. Keep Pokhara Clean.**
 
 - **Live Deployment:** https://pokhara-tops-hackathon-2026.vercel.app
+- **Demo Video & Photos:** `[GOOGLE DRIVE LINK TO BE ADDED]` (video also included in [assets/safa-pokhara-demo.mp4](assets/safa-pokhara-demo.mp4) and screenshots in `assets/screenshots/` and `docs/screenshots/`)
 
 Safa Pokhara is an AI-assisted community waste reporting and monitoring platform built for **Pokhara Metropolitan City, Gandaki Province, Nepal** by Team **POKHARA TOPS** (Prativa Secondary School, Grade 9) for **ISTS CATALYST 2026**.
 

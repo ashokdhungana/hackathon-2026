@@ -165,7 +165,7 @@ Official final submission deadline: **22:00 on Saturday, 19 December 2026**.
 - [x] `docs/` contains setup, admin, deployment, and progress documentation.
 - [x] `assets/` contains real application screenshots (`assets/screenshots/`).
 - [x] `package.json` exists.
-- [x] Live Demo & Screenshots: https://pokhara-tops-hackathon-2026.vercel.app and `assets/screenshots/` (add external demo video link if recorded).
+- [x] Live Demo & Screenshots: https://pokhara-tops-hackathon-2026.vercel.app, `assets/safa-pokhara-demo.mp4`, `assets/screenshots/`, `docs/screenshots/` | **Demo Drive Link:** `[GOOGLE DRIVE LINK TO BE ADDED]`
 - [x] Commit history provides evidence of development.
 - [x] All AI tools, external resources and third-party components are disclosed.
 - [ ] No modifications are made after the official deadline (keep frozen after 22:00).
