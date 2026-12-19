@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #F6F5F0;
+  --bg-surface: #FFFFFF;
+  --ink-primary: #202820;
+  --ink-secondary: #667064;
+  --accent-green: #426B4B;
+  --accent-green-hover: #35573D;
+  --border-subtle: #DCDDD4;
+  --status-error: #B42318;
+  --status-warning: #946200;
+  --status-success: #276749;
+}
+
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-secondary);
+  --color-accent: var(--accent-green);
+  --color-accent-hover: var(--accent-green-hover);
+  --color-border: var(--border-subtle);
+  --color-error: var(--status-error);
+  --color-warning: var(--status-warning);
+  --color-success: var(--status-success);
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 2px;
+}
+
+/* Ensure Leaflet map container respects layout bounds */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 1;
+}
