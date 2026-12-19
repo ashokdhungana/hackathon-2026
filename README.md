@@ -45,7 +45,24 @@ Safa Pokhara connects citizens, waste reports, and an administrative monitoring 
 - **Mapping:** Leaflet (`leaflet`) + OpenStreetMap tiles
 - **Icons:** `lucide-react`
 - **Testing:** Vitest + React Testing Library (`jsdom`)
-- **Optional Runtime AI:** Google Gemini Vision API (`gemini-2.0-flash`) via server-side `/api/classify`
+- **Optional Runtime AI:** Google Gemini Vision API (`gemini-3.8-flash`) via server-side `/api/classify`
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser (Citizen / Solver / Admin)<br/>Next.js React UI + Leaflet OSM"] --> Middleware["Next.js Middleware<br/>Role & Account Status Guard"]
+  Middleware --> AppRoutes["Next.js App Router & API Routes<br/>/dashboard, /report, /solver, /admin"]
+  AppRoutes -->|"Supabase SSR + RLS"| SupabaseDB["Supabase PostgreSQL<br/>profiles, reports, report_status_history<br/>+ Auto-Escalation Trigger"]
+  AppRoutes -->|"Private Bucket + Signed URLs"| SupabaseStorage["Supabase Storage<br/>report-images (private)"]
+  AppRoutes -->|"Server-side only (GEMINI_API_KEY)"| Gemini["Google Gemini Vision API<br/>(gemini-3.8-flash)"]
+```
+
+- **Frontend → Backend:** Browser interacts with Next.js App Router pages and server-side API routes (`/api/classify`, `/api/admin/**`, `/api/solver/**`).
+- **Auth & Security:** `src/middleware.ts` validates Supabase sessions and redirects unapproved/unauthorized roles; PostgreSQL triggers (`handle_new_user`, `prevent_profile_role_escalation`, `auto_escalate_repeated_report`) and Row Level Security enforce access rules in the database.
+- **Storage & AI:** Uploaded photos go to the private `report-images` bucket and are read via short-lived signed URLs; `GEMINI_API_KEY` never leaves the server.
 
 ---
 
