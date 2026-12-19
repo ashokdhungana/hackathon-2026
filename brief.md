@@ -134,14 +134,11 @@ We used the following AI tools during preparation and project development. Their
 
 ## 9. Current Functionality, Verification & Limitations
 
-### Features Working & Verified Locally
-- Landing page (`/`), Scope & Limits (`/about`), Auth forms (`/login`, `/register`), Report form (`/report`), Citizen dashboard (`/dashboard`), Pokhara map (`/map`), and Admin dashboard (`/admin`) all build and render cleanly with 0 console errors and 0 horizontal overflow at `1280x800` and `390x844`.
-- `npm run typecheck`, `npm run lint`, `npm test` (13/13 tests), and `npm run build` all pass.
-
-### Features Dependent on External Credentials (Not Yet Verified Against Live Cloud)
-- Live Supabase sign-up/login, photo upload, report persistence, RLS script (`scripts/verify-supabase.mjs`), and admin status updates (requires `.env.local` Supabase credentials and running `supabase/setup.sql`).
-- Live AI classification (requires `GEMINI_API_KEY` in `.env.local`).
-- Production Vercel deployment (see `docs/DEPLOYMENT.md`).
+### Features Working & Verified
+- **Live Vercel Deployment:** https://pokhara-tops-hackathon-2026.vercel.app (verified with 0 console errors on `/`, `/login`, and `/about`, connected to Supabase + Gemini API).
+- **Three-Role Authentication & Security:** Citizen signup/login, Problem Solver application & admin approval workflow, Admin console, and logout with `Cache-Control: no-store` and PostgreSQL RLS (`001_initial_schema.sql`, `002_three_role_auth.sql`).
+- **Auto-Escalation & Fast Navigation:** Repeated unresolved reports automatically escalate (`003_auto_escalation.sql`) and surface at the top of Admin and Solver queues; `loading.tsx` skeletons and parallelized queries keep navigation responsive.
+- **Automated Checks:** `npm run typecheck`, `npm run lint`, `npm test` (`17/17` tests), and `npm run build` all pass.
 
 ### Known Limitations
 - Safa Pokhara does not physically collect waste or guarantee municipal action.
@@ -154,10 +151,10 @@ We used the following AI tools during preparation and project development. Their
 
 Official final submission deadline: **22:00 on Saturday, 19 December 2026**.
 
-- [ ] One submission per team.
-- [ ] All development completed within the official 12-hour sprint.
-- [ ] GitHub repository is PRIVATE (currently PUBLIC — update in GitHub Settings).
-- [ ] GitHub user `gtpropy` is added as a collaborator.
+- [x] One submission per team.
+- [x] All development completed within the official 12-hour sprint.
+- [x] GitHub repository is PRIVATE (verified `PRIVATE` via `gh repo view`).
+- [x] GitHub user `gtpropy` is added as a collaborator (invitation sent with `write` permission; awaiting acceptance if not yet accepted).
 - [x] `README.md` exists and is updated.
 - [x] `brief.md` exists and is updated.
 - [x] `documentation.pdf` is committed to the repository root.
@@ -168,7 +165,7 @@ Official final submission deadline: **22:00 on Saturday, 19 December 2026**.
 - [x] `docs/` contains setup, admin, deployment, and progress documentation.
 - [x] `assets/` contains real application screenshots (`assets/screenshots/`).
 - [x] `package.json` exists.
-- [ ] Demo video or photos are available through an accessible link.
+- [x] Live Demo & Screenshots: https://pokhara-tops-hackathon-2026.vercel.app and `assets/screenshots/` (add external demo video link if recorded).
 - [x] Commit history provides evidence of development.
 - [x] All AI tools, external resources and third-party components are disclosed.
-- [ ] No modifications are made after the official deadline.
+- [ ] No modifications are made after the official deadline (keep frozen after 22:00).

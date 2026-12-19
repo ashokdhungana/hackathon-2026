@@ -2,6 +2,8 @@
 
 **Report Waste. Track Action. Keep Pokhara Clean.**
 
+- **Live Deployment:** https://pokhara-tops-hackathon-2026.vercel.app
+
 Safa Pokhara is an AI-assisted community waste reporting and monitoring platform built for **Pokhara Metropolitan City, Gandaki Province, Nepal** by Team **POKHARA TOPS** (Prativa Secondary School, Grade 9) for **ISTS CATALYST 2026**.
 
 ---
@@ -30,6 +32,7 @@ Safa Pokhara connects citizens, waste reports, and an administrative monitoring 
   - **Logout & Session Security:** Real Supabase session termination, `Cache-Control: no-store` on protected routes, password visibility toggle, confirm-password validation, and password reset flow.
 - **Problem Solver Workspace (`/solver`, `/solver/reports/[id]`, `/api/solver/reports/[id]/progress`)**: Approved solvers view assigned waste reports, update progress, and submit completion evidence (optional photo + note) to mark reports `Resolved`.
 - **Protected Admin System (`/admin`, `/admin/reports/[id]`, `/api/admin/solvers/[id]`, `/api/admin/reports/[id]/assign`, `/api/admin/reports/[id]/status`)**: Three-layer protection (middleware, server-side role/status lookup, PostgreSQL RLS), solver application approval/rejection/suspension, solver assignment, search & filters, real-data statistics, and atomic status transitions.
+- **Automatic Escalation for Repeated Unresolved Reports (`003_auto_escalation.sql`)**: Database trigger (`auto_escalate_repeated_report`) automatically raises priority (`Escalated 2x`, `Urgent 3x+`) when a new report matches an unresolved report by the same user or within ~150m in Pokhara, sorting urgent items to the top of Admin and Solver queues.
 
 ---
 
