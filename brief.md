@@ -24,12 +24,12 @@
 - **Catalyst Teams Registration Number:** `CAT-9KX8`
 - **Team Size:** 3
 - **Team Members:**
-  1. Ashok Dhungana (Team Lead)
+  1. Ashok Dhungana 
   2. Kushal Adhikari
   3. Saurab KC
 - **School:** PRATIVA SECONDARY SCHOOL
 - **Grade:** 9
-- **Team Lead Contact:** `[CONFIRM WITH TEAM BEFORE FINAL SUBMISSION]`
+- **Team Lead Contact:** `9817152839`
 
 ---
 
