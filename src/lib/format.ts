@@ -1,5 +1,33 @@
 import { REPORT_STATUSES, WASTE_CATEGORIES } from "./constants";
-import type { ReportStatus, WasteCategory } from "./types";
+import type { ReportPriority, ReportStatus, WasteCategory } from "./types";
+
+export function getPriorityLabel(
+  priority?: ReportPriority,
+  escalationLevel?: number
+): string {
+  const level = escalationLevel ?? 1;
+  if (priority === "urgent" || level >= 3) {
+    return `Urgent (${level}x)`;
+  }
+  if (priority === "elevated" || level >= 2) {
+    return `Escalated (${level}x)`;
+  }
+  return "Normal";
+}
+
+export function getPriorityTone(
+  priority?: ReportPriority,
+  escalationLevel?: number
+): string {
+  const level = escalationLevel ?? 1;
+  if (priority === "urgent" || level >= 3) {
+    return "border-error/40 bg-error/10 text-error";
+  }
+  if (priority === "elevated" || level >= 2) {
+    return "border-warning/40 bg-warning/10 text-warning";
+  }
+  return "border-border bg-page text-muted";
+}
 
 export function getCategoryLabel(category: WasteCategory): string {
   return (

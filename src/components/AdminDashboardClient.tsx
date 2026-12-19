@@ -6,6 +6,7 @@ import { REPORT_STATUSES, WASTE_CATEGORIES } from "@/lib/constants";
 import { formatDate, formatShortId, getCategoryLabel } from "@/lib/format";
 import type { WasteReport } from "@/lib/types";
 import { DynamicMap } from "./DynamicMap";
+import { PriorityBadge } from "./PriorityBadge";
 import { StatusBadge } from "./StatusBadge";
 
 interface AdminDashboardClientProps {
@@ -19,7 +20,7 @@ export function AdminDashboardClient({ reports }: AdminDashboardClientProps) {
 
   const filteredReports = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return reports.filter((r) => {
+    const list = reports.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (categoryFilter !== "all" && r.category !== categoryFilter) return false;
       if (!q) return true;
@@ -30,6 +31,9 @@ export function AdminDashboardClient({ reports }: AdminDashboardClientProps) {
         r.id.toLowerCase().includes(q)
       );
     });
+    return [...list].sort(
+      (a, b) => (b.escalation_level ?? 1) - (a.escalation_level ?? 1)
+    );
   }, [reports, search, statusFilter, categoryFilter]);
 
   const counts = useMemo(() => {
@@ -229,6 +233,7 @@ export function AdminDashboardClient({ reports }: AdminDashboardClientProps) {
                   <th className="px-4 py-3 font-medium">Category</th>
                   <th className="px-4 py-3 font-medium">Location</th>
                   <th className="px-4 py-3 font-medium">Submitted</th>
+                  <th className="px-4 py-3 font-medium">Priority</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Review</th>
                 </tr>
@@ -250,6 +255,12 @@ export function AdminDashboardClient({ reports }: AdminDashboardClientProps) {
                     </td>
                     <td className="px-4 py-3 text-muted">
                       {formatDate(report.created_at)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <PriorityBadge
+                        priority={report.priority}
+                        escalationLevel={report.escalation_level}
+                      />
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={report.status} />

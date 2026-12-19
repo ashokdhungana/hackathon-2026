@@ -5,6 +5,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { formatDate, formatShortId, getCategoryLabel } from "@/lib/format";
 import type { WasteReport } from "@/lib/types";
 import { AppShell } from "@/components/AppShell";
+import { PriorityBadge } from "@/components/PriorityBadge";
 import { SetupNotice } from "@/components/SetupNotice";
 import { StatusBadge } from "@/components/StatusBadge";
 
@@ -140,6 +141,7 @@ export default async function DashboardPage() {
                     <th className="px-4 py-3 font-medium">Category</th>
                     <th className="px-4 py-3 font-medium">Location</th>
                     <th className="px-4 py-3 font-medium">Submitted</th>
+                    <th className="px-4 py-3 font-medium">Priority</th>
                     <th className="px-4 py-3 font-medium">Status</th>
                     <th className="px-4 py-3 font-medium">Action</th>
                   </tr>
@@ -161,6 +163,12 @@ export default async function DashboardPage() {
                       </td>
                       <td className="px-4 py-3 text-muted">
                         {formatDate(report.created_at)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <PriorityBadge
+                          priority={report.priority}
+                          escalationLevel={report.escalation_level}
+                        />
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={report.status} />

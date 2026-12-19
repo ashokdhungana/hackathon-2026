@@ -10,6 +10,7 @@ import {
 } from "@/lib/format";
 import type { ReportStatusHistoryItem, WasteReport } from "@/lib/types";
 import { AppShell } from "@/components/AppShell";
+import { PriorityBadge } from "@/components/PriorityBadge";
 import { StatusBadge } from "@/components/StatusBadge";
 
 export default async function ReportDetailPage({
@@ -48,21 +49,22 @@ export default async function ReportDetailPage({
 
   const report = reportData as WasteReport;
 
-  const { data: signedData } = await supabase.storage
-    .from("report-images")
-    .createSignedUrl(report.image_path, 3600);
-
-  const { data: evidenceSigned } = report.completion_image_path
-    ? await supabase.storage
+  const [{ data: signedData }, { data: evidenceSigned }, { data: historyData }] =
+    await Promise.all([
+      supabase.storage
         .from("report-images")
-        .createSignedUrl(report.completion_image_path, 3600)
-    : { data: null };
-
-  const { data: historyData } = await supabase
-    .from("report_status_history")
-    .select("*")
-    .eq("report_id", report.id)
-    .order("created_at", { ascending: false });
+        .createSignedUrl(report.image_path, 3600),
+      report.completion_image_path
+        ? supabase.storage
+            .from("report-images")
+            .createSignedUrl(report.completion_image_path, 3600)
+        : Promise.resolve({ data: null }),
+      supabase
+        .from("report_status_history")
+        .select("*")
+        .eq("report_id", report.id)
+        .order("created_at", { ascending: false }),
+    ]);
 
   const history = (historyData as ReportStatusHistoryItem[]) ?? [];
 
@@ -79,6 +81,10 @@ export default async function ReportDetailPage({
             </h1>
           </div>
           <div className="flex items-center gap-3">
+            <PriorityBadge
+              priority={report.priority}
+              escalationLevel={report.escalation_level}
+            />
             <StatusBadge status={report.status} />
             <Link
               href="/dashboard"
@@ -88,6 +94,30 @@ export default async function ReportDetailPage({
             </Link>
           </div>
         </div>
+
+        {(report.escalation_level ?? 1) > 1 && (
+          <div
+            role="status"
+            className="rounded border border-warning/40 bg-warning/5 p-4 text-sm text-ink"
+          >
+            <strong>Automatically Escalated ({report.escalation_level}x):</strong>{" "}
+            An earlier report at this location or by your account remained
+            unresolved, so this report has been raised to{" "}
+            <strong className="uppercase">{report.priority ?? "elevated"}</strong>{" "}
+            priority for faster review and assignment.
+            {report.escalated_from_report_id && (
+              <>
+                {" "}
+                <Link
+                  href={`/reports/${report.escalated_from_report_id}`}
+                  className="font-medium text-accent underline"
+                >
+                  View earlier report
+                </Link>
+              </>
+            )}
+          </div>
+        )}
 
         {query.submitted === "1" && (
           <div

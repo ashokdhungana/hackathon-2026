@@ -1,11 +1,12 @@
+import { cache } from "react";
 import { createServerSupabaseClient } from "./server";
 import type { Profile } from "../types";
 
-export async function getCurrentUserProfile(): Promise<{
+export const getCurrentUserProfile = cache(async (): Promise<{
   isConfigured: boolean;
   userId: string | null;
   profile: Profile | null;
-}> {
+}> => {
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return { isConfigured: false, userId: null, profile: null };
@@ -30,7 +31,7 @@ export async function getCurrentUserProfile(): Promise<{
     userId: user.id,
     profile: (profile as Profile | null) ?? null,
   };
-}
+});
 
 export function getDashboardPathForProfile(
   profile: Pick<Profile, "role" | "account_status"> | null

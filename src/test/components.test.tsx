@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PriorityBadge } from "@/components/PriorityBadge";
 import { AuthForm } from "@/components/AuthForm";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
 import { AdminSolverTable } from "@/components/AdminSolverTable";
@@ -150,5 +151,16 @@ describe("Three-role signup, redirects, and solver management", () => {
     expect(screen.getByRole("button", { name: "Approve" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Suspend" })).toBeInTheDocument();
+  });
+
+  it("renders PriorityBadge for normal, elevated, and urgent escalations", () => {
+    const { rerender } = render(<PriorityBadge priority="normal" escalationLevel={1} />);
+    expect(screen.getByText("Normal")).toBeInTheDocument();
+
+    rerender(<PriorityBadge priority="elevated" escalationLevel={2} />);
+    expect(screen.getByText("Escalated (2x)")).toBeInTheDocument();
+
+    rerender(<PriorityBadge priority="urgent" escalationLevel={3} />);
+    expect(screen.getByText("Urgent (3x)")).toBeInTheDocument();
   });
 });

@@ -73,7 +73,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (isProtected && user) {
+  const needsRoleCheck =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/solver") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/report/") ||
+    pathname === "/report" ||
+    pathname.startsWith("/pending-approval");
+
+  if (isProtected && user && needsRoleCheck) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role, account_status")

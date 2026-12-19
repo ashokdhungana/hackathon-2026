@@ -13,6 +13,8 @@ export type UserRole = "citizen" | "problem_solver" | "admin";
 
 export type AccountStatus = "pending" | "approved" | "rejected" | "suspended";
 
+export type ReportPriority = "normal" | "elevated" | "urgent";
+
 export interface Profile {
   id: string;
   full_name: string;
@@ -42,6 +44,10 @@ export interface WasteReport {
   assigned_solver_id: string | null;
   completion_note: string | null;
   completion_image_path: string | null;
+  escalation_level?: number;
+  priority?: ReportPriority;
+  escalated_from_report_id?: string | null;
+  escalated_at?: string | null;
   created_at: string;
   updated_at: string;
   completed_at: string | null;
