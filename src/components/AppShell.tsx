@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   FilePlus2,
   LayoutDashboard,
@@ -25,7 +25,6 @@ interface AppShellProps {
 
 export function AppShell({ profile, isConfigured, children }: AppShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -60,15 +59,14 @@ export function AppShell({ profile, isConfigured, children }: AppShellProps) {
 
   async function handleSignOut() {
     if (!isConfigured) {
-      router.replace("/login");
+      window.location.assign("/login");
       return;
     }
     setSigningOut(true);
     try {
       const supabase = createClient();
       await supabase.auth.signOut();
-      router.replace("/login");
-      router.refresh();
+      window.location.assign("/login");
     } finally {
       setSigningOut(false);
     }

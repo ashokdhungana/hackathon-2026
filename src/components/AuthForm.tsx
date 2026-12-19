@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { validateAuthForm } from "@/lib/validation";
@@ -19,7 +18,6 @@ export function AuthForm({
   isConfigured,
   redirectTo,
 }: AuthFormProps) {
-  const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -76,17 +74,20 @@ export function AuthForm({
         });
 
         if (error) {
-          setServerError(error.message);
+          if (error.message.toLowerCase().includes("rate limit")) {
+            setServerError(
+              "Signup email rate limit reached on Supabase free tier. Wait a few minutes, disable Confirm email in Supabase Auth, or sign in with an existing account."
+            );
+          } else {
+            setServerError(error.message);
+          }
           return;
         }
 
         if (data.session && data.user) {
-          if (accountType === "problem_solver") {
-            router.replace("/pending-approval");
-          } else {
-            router.replace("/dashboard");
-          }
-          router.refresh();
+          const target =
+            accountType === "problem_solver" ? "/pending-approval" : "/dashboard";
+          window.location.assign(target);
           return;
         }
 
@@ -102,7 +103,13 @@ export function AuthForm({
         });
 
         if (error) {
-          setServerError(error.message);
+          if (error.message.toLowerCase().includes("email not confirmed")) {
+            setServerError(
+              "Your email is not confirmed yet. Confirm it via email or auto-confirm the user in Supabase Dashboard -> Authentication -> Users."
+            );
+          } else {
+            setServerError(error.message);
+          }
           return;
         }
 
@@ -115,26 +122,22 @@ export function AuthForm({
             .single();
 
           if (profile && profile.account_status !== "approved") {
-            router.replace("/pending-approval");
-            router.refresh();
+            window.location.assign("/pending-approval");
             return;
           }
 
           if (profile?.role === "admin") {
-            router.replace("/admin");
-            router.refresh();
+            window.location.assign("/admin");
             return;
           }
 
           if (profile?.role === "problem_solver") {
-            router.replace("/solver");
-            router.refresh();
+            window.location.assign("/solver");
             return;
           }
         }
 
-        router.replace(redirectTo || "/dashboard");
-        router.refresh();
+        window.location.assign(redirectTo || "/dashboard");
       }
     } catch (err) {
       setServerError(

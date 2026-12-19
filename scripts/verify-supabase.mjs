@@ -18,8 +18,8 @@ if (!url || !key) {
 }
 
 const ts = Date.now();
-const citizenAEmail = `test-citizen-a-${ts}@example.com`;
-const citizenBEmail = `test-citizen-b-${ts}@example.com`;
+const citizenAEmail = `safapokhara.test.a.${ts}@gmail.com`;
+const citizenBEmail = `safapokhara.test.b.${ts}@gmail.com`;
 const password = "TestPassword123!";
 
 async function run() {
